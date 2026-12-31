@@ -75,7 +75,7 @@ export default function App() {
   const [waTestStatus,  setWaTestStatus]  = useState<WaTestStatus>('idle');
   const [waTestResults, setWaTestResults] = useState<WaTestResult[]>([]);
 
-  const logsEndRef  = useRef<HTMLDivElement>(null);
+  const logsBoxRef  = useRef<HTMLDivElement>(null);
   const apiTokenRef = useRef<string>('');
 
   // ── Carregar token na montagem ──────────────────────────────────────────────
@@ -99,7 +99,9 @@ export default function App() {
 
   // ── Auto-scroll do terminal ──────────────────────────────────────────────────
   useEffect(() => {
-    logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Rola só a caixa de logs; scrollIntoView puxava a página inteira.
+    const box = logsBoxRef.current;
+    box?.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
   }, [logs]);
 
   const addLog = useCallback((message: string, type: LogEntry['type'] = 'info') => {
@@ -787,7 +789,7 @@ export default function App() {
                 </div>
               </div>
               <CardContent className="flex-1 p-0 overflow-hidden flex flex-col bg-slate-950 text-slate-300 font-mono text-[12px] leading-relaxed">
-                <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+                <div ref={logsBoxRef} className="flex-1 overflow-y-auto p-4 space-y-2.5">
                   {logs.length === 0 ? (
                     <div className="text-slate-700 italic h-full flex items-center justify-center text-center">
                       Aguardando fluxo de dados...
@@ -809,7 +811,6 @@ export default function App() {
                       </div>
                     ))
                   )}
-                  <div ref={logsEndRef} />
                 </div>
               </CardContent>
             </Card>
